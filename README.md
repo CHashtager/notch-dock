@@ -52,6 +52,11 @@ On notch MacBooks, macOS silently hides menu bar icons that don't fit next to th
 - Add it manually: System Settings → Privacy & Security → Accessibility → **+** → select `/Applications/NotchDock.app`.
 - As a last resort, clear the quarantine flag and relaunch: `xattr -cr /Applications/NotchDock.app`
 - After updating to a new release, macOS treats the ad-hoc-signed binary as a new app — toggle NotchDock off and on again (or remove and re-add it) in the Accessibility list.
+- If the prompt never appears and NotchDock is missing from the Accessibility list even though it's in `/Applications`, macOS is holding a stale permission record from a previous build. Clear it, then relaunch and request again:
+
+  ```bash
+  tccutil reset Accessibility dev.deviant.notchdock
+  ```
 
 ### Build from source
 

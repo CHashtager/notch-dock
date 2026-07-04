@@ -53,7 +53,7 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
     <key>CFBundleExecutable</key>
     <string>NotchDock</string>
     <key>CFBundleIdentifier</key>
-    <string>dev.omid.notchdock</string>
+    <string>dev.deviant.notchdock</string>
     <key>CFBundleName</key>
     <string>NotchDock</string>
     <key>CFBundleDisplayName</key>
