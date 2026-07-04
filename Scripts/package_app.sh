@@ -76,6 +76,6 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-codesign --force --deep --sign - "$APP_DIR"
+codesign --force --deep --sign - --identifier dev.deviant.notchdock "$APP_DIR"
 
 echo "Created $APP_DIR ($MODE mode)"

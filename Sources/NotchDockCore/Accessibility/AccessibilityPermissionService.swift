@@ -9,6 +9,10 @@ public final class AccessibilityPermissionService {
         AXIsProcessTrustedWithOptions(nil)
     }
 
+    public var isTranslocated: Bool {
+        Bundle.main.bundlePath.contains("/AppTranslocation/")
+    }
+
     @discardableResult
     public func requestPermissionPrompt() -> Bool {
         AXIsProcessTrustedWithOptions([

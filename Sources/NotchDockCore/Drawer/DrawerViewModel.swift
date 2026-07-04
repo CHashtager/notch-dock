@@ -13,6 +13,7 @@ public final class DrawerViewModel: ObservableObject {
     @Published public var mode: DrawerMode = .items
     @Published public private(set) var geometry: ScreenGeometrySnapshot = .unavailable
     @Published public private(set) var accessibilityTrusted = false
+    @Published public private(set) var isAppTranslocated = false
     @Published public private(set) var detectedItems: [MenuBarItemModel] = []
     @Published public private(set) var visibleItems: [MenuBarItemModel] = []
     @Published public private(set) var lastMessage: String?
@@ -44,6 +45,7 @@ public final class DrawerViewModel: ObservableObject {
         self.actionService = actionService
         self.loginItemService = loginItemService
         self.accessibilityTrusted = permissionService.isTrusted
+        self.isAppTranslocated = permissionService.isTranslocated
         self.loginItemStatus = loginItemService.status
     }
 

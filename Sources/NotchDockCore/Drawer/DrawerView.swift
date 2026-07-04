@@ -20,6 +20,7 @@ public struct DrawerView: View {
             if !viewModel.accessibilityTrusted {
                 PermissionStatusView(
                     isTrusted: viewModel.accessibilityTrusted,
+                    isTranslocated: viewModel.isAppTranslocated,
                     requestAction: viewModel.requestAccessibilityPermission,
                     recheckAction: viewModel.recheckAccessibilityAndRefreshIfNeeded,
                     settingsAction: viewModel.openAccessibilitySettings

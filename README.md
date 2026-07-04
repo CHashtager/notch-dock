@@ -39,7 +39,23 @@ On notch MacBooks, macOS silently hides menu bar icons that don't fit next to th
 
 ## Install
 
-Build from source (requires Xcode command line tools with Swift 5.9+):
+### Download (recommended)
+
+1. Grab the latest `NotchDock@vX.Y.Z.dmg` from [Releases](https://github.com/CHashtager/notch-dock/releases).
+2. Open the DMG and **drag NotchDock.app into the Applications folder**. Don't launch it from inside the DMG or from Downloads — macOS would run it from a temporary sandbox path and Accessibility access can't be granted there.
+3. Launch it from Applications. The build isn't notarized, so the first launch needs one extra step: right-click → **Open**, or if macOS blocks it, go to System Settings → Privacy & Security and click **Open Anyway**.
+4. Grant **Accessibility** access when prompted (System Settings → Privacy & Security → Accessibility). NotchDock needs it to read the menu bar item list and forward your clicks — nothing else.
+
+**Accessibility prompt not appearing?**
+
+- Make sure the app is actually in `/Applications` and was moved there with Finder (see step 2) — the app itself will warn you inside the panel if it's running translocated.
+- Add it manually: System Settings → Privacy & Security → Accessibility → **+** → select `/Applications/NotchDock.app`.
+- As a last resort, clear the quarantine flag and relaunch: `xattr -cr /Applications/NotchDock.app`
+- After updating to a new release, macOS treats the ad-hoc-signed binary as a new app — toggle NotchDock off and on again (or remove and re-add it) in the Accessibility list.
+
+### Build from source
+
+Requires Xcode command line tools with Swift 5.9+:
 
 ```bash
 git clone https://github.com/CHashtager/notch-dock.git
@@ -47,8 +63,6 @@ cd notch-dock
 bash Scripts/package_app.sh release
 open .build/NotchDock.app
 ```
-
-On first launch, grant **Accessibility** access in System Settings → Privacy & Security. NotchDock needs it to read the menu bar item list and forward your clicks — nothing else.
 
 ## How it works
 
