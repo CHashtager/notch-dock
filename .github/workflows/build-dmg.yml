@@ -1,0 +1,84 @@
+name: Build DMG
+
+on:
+  push:
+    tags:
+      - "v*"
+  create:
+
+jobs:
+  build-dmg:
+    name: Build macOS DMG
+    if: github.event_name == 'push' || (github.event_name == 'create' && github.event.ref_type == 'tag' && startsWith(github.event.ref, 'v'))
+    runs-on: macos-14
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'create' && format('refs/tags/{0}', github.event.ref) || github.ref }}
+          fetch-depth: 0
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Run tests
+        run: swift test
+
+      - name: Resolve release version
+        id: version
+        run: |
+          set -euo pipefail
+
+          if [[ "$GITHUB_EVENT_NAME" == "create" ]]; then
+            TAG_NAME="${{ github.event.ref }}"
+          else
+            TAG_NAME="$GITHUB_REF_NAME"
+          fi
+
+          if [[ ! "$TAG_NAME" =~ ^v[0-9]+(\.[0-9]+){2}([.-][A-Za-z0-9]+)*$ ]]; then
+            echo "Expected a semantic version tag like v1.0.0, got '$TAG_NAME'" >&2
+            exit 1
+          fi
+
+          APP_VERSION="${TAG_NAME#v}"
+          DMG_NAME="NotchDock@$TAG_NAME.dmg"
+
+          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
+          echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
+          echo "dmg_name=$DMG_NAME" >> "$GITHUB_OUTPUT"
+          echo "dmg_path=.build/$DMG_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Package app
+        env:
+          NOTCHDOCK_VERSION: ${{ steps.version.outputs.app_version }}
+          NOTCHDOCK_BUILD_NUMBER: ${{ github.run_number }}
+        run: bash Scripts/package_app.sh release menu
+
+      - name: Create DMG
+        run: |
+          set -euo pipefail
+
+          DMG_ROOT=".build/dmg-root"
+          DMG_PATH="${{ steps.version.outputs.dmg_path }}"
+
+          rm -rf "$DMG_ROOT" "$DMG_PATH"
+          mkdir -p "$DMG_ROOT"
+          cp -R ".build/NotchDock.app" "$DMG_ROOT/"
+          ln -s /Applications "$DMG_ROOT/Applications"
+
+          hdiutil create \
+            -volname "NotchDock" \
+            -srcfolder "$DMG_ROOT" \
+            -ov \
+            -format UDZO \
+            "$DMG_PATH"
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NotchDock@${{ steps.version.outputs.tag_name }}
+          path: ${{ steps.version.outputs.dmg_path }}
+          if-no-files-found: error

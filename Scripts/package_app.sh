@@ -3,8 +3,10 @@ set -euo pipefail
 
 CONFIGURATION="${1:-debug}"
 MODE="${2:-}"
+VERSION="${NOTCHDOCK_VERSION:-${3:-0.1.0}}"
+VERSION="${VERSION#v}"
+BUILD_NUMBER="${NOTCHDOCK_BUILD_NUMBER:-${GITHUB_RUN_NUMBER:-1}}"
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-BUILD_DIR="$ROOT_DIR/.build/$CONFIGURATION"
 APP_DIR="$ROOT_DIR/.build/NotchDock.app"
 MACOS_DIR="$APP_DIR/Contents/MacOS"
 
@@ -21,6 +23,7 @@ if [[ "$MODE" != "dev" && "$MODE" != "menu" ]]; then
     exit 2
 fi
 
+BUILD_DIR="$(swift build -c "$CONFIGURATION" --show-bin-path)"
 swift build -c "$CONFIGURATION"
 
 ICNS_PATH="$ROOT_DIR/Resources/AppIcon.icns"
@@ -60,9 +63,9 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.1.0</string>
+    <string>$VERSION</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>$BUILD_NUMBER</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>LSUIElement</key>
